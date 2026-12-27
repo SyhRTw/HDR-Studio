@@ -1,0 +1,45 @@
+name: HDR 设备兼容性报告
+description: 分享某款机型的 HDR 类型、Ultra HDR 导出与系统调度结果（请先脱敏）
+title: "[HDR Report] 机型 / Android 版本"
+labels: ["hdr-compat"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这个模板用于建立机型兼容性资料。**不要上传原始照片或完整诊断包**；
+        请只填写下面的文字结果。
+  - type: input
+    id: device
+    attributes:
+      label: 机型与 Android 版本
+      placeholder: "厂商 型号 / Android 版本 / 安全补丁"
+    validations:
+      required: true
+  - type: textarea
+    id: hdr_types
+    attributes:
+      label: 「支持的 HDR 类型」页内容
+      description: 可直接复制粘贴文字结果。
+    validations:
+      required: true
+  - type: input
+    id: schedule
+    attributes:
+      label: 「HDR 调度检测」结论与 HDR/SDR 比率
+      placeholder: "例如：HDR 调度已生效，HDR/SDR 2.15×；系统当前比率不可读"
+    validations:
+      required: true
+  - type: textarea
+    id: export
+    attributes:
+      label: 导出与 Ultra HDR 检测结果
+      description: 导出几张、检测是否通过、系统相册是否显示 HDR、第三方应用是否剥离增益图。
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 隐私确认
+      options:
+        - label: 没有上传原始照片、GPS 或未脱敏的完整设备信息
+          required: true

@@ -1,0 +1,75 @@
+name: Bug 报告
+description: 应用崩溃、导出结果异常、检测结果不对等功能问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > 请不要上传原始个人照片、完整相册路径、未脱敏的 GPS/EXIF 信息或完整诊断包。
+        > 如果是安全问题，请走仓库 Security 页的私密报告。
+  - type: input
+    id: device
+    attributes:
+      label: 设备与系统
+      placeholder: "例如：Pixel 8 / Android 15（API 35）"
+    validations:
+      required: true
+  - type: dropdown
+    id: hdr
+    attributes:
+      label: 该设备是否支持 HDR 显示
+      options:
+        - 支持（在应用“支持的 HDR 类型”中有内容）
+        - 不支持
+        - 不确定
+    validations:
+      required: true
+  - type: input
+    id: hdr_types
+    attributes:
+      label: 支持的 HDR 类型与当前 HDR 调度结论
+      description: 从“设置 → 支持的 HDR 类型”和“HDR 调度检测”读取
+      placeholder: "HDR10 · HLG；调度检测：..."
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 选择一张 SDR 图片
+        2. 将 SDR/HDR 亮度比调到 4×
+        3. 导出并打开
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+      description: 请提供错误提示、导出后的“Ultra HDR 检测”结果，或脱敏后的截图。
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: HDR Studio 版本
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 其他信息
+      description: 日志、设备原始 HDR 类型列表、使用的 ICC 配置等均可，但请先脱敏。
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 隐私确认
+      options:
+        - label: 我已确认附件不含个人照片、GPS、设备序列号等敏感信息
+          required: true

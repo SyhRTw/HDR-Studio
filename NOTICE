@@ -1,0 +1,19 @@
+HDR Studio
+Copyright (c) 2026 HDR Studio contributors
+
+This product includes software developed by third parties:
+
+  * AndroidLiquidGlass / Backdrop — Copyright Kyant0 — Apache License 2.0
+    https://github.com/Kyant0/AndroidLiquidGlass
+  * Shapes — Copyright Kyant0 — Apache License 2.0
+    https://github.com/Kyant0/Shapes
+  * AndroidX / Jetpack Compose / Android Material Icons — Copyright The Android Open Source Project — Apache License 2.0
+  * Kotlin, kotlinx.coroutines — Copyright JetBrains s.r.o. — Apache License 2.0
+  * Compact ICC Profiles — Copyright saucecontrol — CC0 1.0 Universal
+    https://github.com/saucecontrol/Compact-ICC-Profiles
+
+Full license texts are available in the licenses/ directory and in
+THIRD_PARTY_NOTICES.md.
+
+Ultra HDR is a specification and trademark of Google/Android. HDR Studio is an
+independent implementation and is not affiliated with or endorsed by Google.
