@@ -6,7 +6,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,7 +37,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -69,6 +74,7 @@ fun GlassBottomBar(
     onSelect: (MainTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val currentOnSelect by rememberUpdatedState(onSelect)
     Row(
         modifier
             .navigationBarsPadding()
@@ -100,7 +106,34 @@ fun GlassBottomBar(
                 ),
                 shape = Capsule(),
             )
-            .padding(6.dp),
+            .padding(6.dp)
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val width = size.width.toFloat()
+                    if (width > 0f) {
+                        fun indexAt(x: Float): Int =
+                            ((x / width) * tabs.size).toInt().coerceIn(0, tabs.lastIndex)
+                        var lastIndex = indexAt(down.position.x)
+                        currentOnSelect(tabs[lastIndex].tab)
+                        down.consume()
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed) {
+                                change.consume()
+                                break
+                            }
+                            val index = indexAt(change.position.x)
+                            if (index != lastIndex) {
+                                lastIndex = index
+                                currentOnSelect(tabs[index].tab)
+                            }
+                            change.consume()
+                        }
+                    }
+                }
+            },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -130,8 +163,14 @@ fun GlassBottomBar(
                     .fillMaxHeight()
                     .clip(Capsule())
                     .background(indicator)
-                    .clickable(role = Role.Tab) { onSelect(item.tab) }
-                    .semantics { this.selected = selected },
+                    .semantics(mergeDescendants = true) {
+                        this.selected = selected
+                        role = Role.Tab
+                        onClick(label = "切换到${item.label}") {
+                            onSelect(item.tab)
+                            true
+                        }
+                    },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -142,7 +181,7 @@ fun GlassBottomBar(
                         .clip(CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(item.icon, contentDescription = item.label, tint = iconColor, modifier = Modifier.size(21.dp))
+                    Icon(item.icon, contentDescription = null, tint = iconColor, modifier = Modifier.size(21.dp))
                 }
                 Spacer(Modifier.height(1.dp))
                 Text(

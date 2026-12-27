@@ -6,7 +6,7 @@ import kotlin.math.pow
 enum class MainTab { EDIT, SETTINGS, ABOUT }
 
 enum class SubScreen {
-    NONE, COMPARE, ICC, HDR_TAGS, IPTC, HDR_TYPES, DEVICE_INFO, HDR_CHECK, ULTRA_HDR_DETECT
+    NONE, COMPARE, ICC, HDR_TAGS, IPTC, HDR_TYPES, DEVICE_INFO, HDR_CHECK, ULTRA_HDR_DETECT, ABOUT_PAGE
 }
 
 enum class IccMode { SRGB, DISPLAY_P3, REC2020, CUSTOM }
@@ -150,7 +150,7 @@ enum class HdrTagSource { GENERATED, IMPORTED }
 
 const val DEFAULT_GAIN_OFFSET = 0.015625f
 const val APP_NAME = "HDR Studio"
-const val APP_VERSION = "1.0.0"
+const val APP_VERSION = "1.1.0"
 
 fun HdrParams.toEffectiveTags(): EffectiveHdrTags {
     val ratio = sdrHdrRatio.coerceIn(1f, 8f)

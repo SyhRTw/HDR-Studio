@@ -509,6 +509,45 @@ private fun TogglePart(text: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
+fun LightToggle(
+    left: String,
+    right: String,
+    rightSelected: Boolean,
+    onSelect: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier
+            .clip(RoundedCornerShape(50))
+            .background(Palette.Track.copy(alpha = 0.9f))
+            .padding(3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LightTogglePart(left, selected = !rightSelected, onClick = { onSelect(false) })
+        LightTogglePart(right, selected = rightSelected, onClick = { onSelect(true) })
+    }
+}
+
+@Composable
+private fun LightTogglePart(text: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (selected) Color.White else Color.Transparent)
+            .clickable(role = Role.Tab, onClick = onClick)
+            .semantics { this.selected = selected }
+            .padding(horizontal = 11.dp, vertical = 5.dp),
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) Palette.DeepBlue else Palette.Muted,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+        )
+    }
+}
+
+@Composable
 fun HdrLogo(modifier: Modifier = Modifier, size: Dp = 112.dp) {
     Box(
         modifier

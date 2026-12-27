@@ -16,6 +16,8 @@ import com.hdrstudio.app.image.EncodeRequest
 import com.hdrstudio.app.image.ExifHelper
 import com.hdrstudio.app.image.FileFormatDetector
 import com.hdrstudio.app.image.HdrPreview
+import com.hdrstudio.app.image.HistogramComputer
+import com.hdrstudio.app.image.HistogramData
 import com.hdrstudio.app.image.HdrProcessor
 import com.hdrstudio.app.image.HdrTagCodec
 import com.hdrstudio.app.image.IccCodec
@@ -77,6 +79,8 @@ data class HdrUiState(
     val sourceInspection: com.hdrstudio.app.image.FileInspection? = null,
     val previewSdr: Bitmap? = null,
     val previewHdr: Bitmap? = null,
+    val histogramSdr: HistogramData? = null,
+    val histogramHdr: HistogramData? = null,
     val activeTags: com.hdrstudio.app.model.EffectiveHdrTags? = null,
     val activeShapeGamma: Float = 1f,
     val activeSource: HdrTagSource = HdrTagSource.GENERATED,
@@ -133,7 +137,12 @@ class HdrStudioViewModel(app: Application) : AndroidViewModel(app) {
     private var detectJob: Job? = null
     private var previewGeneration = 0L
 
-    private data class PreviewOutput(val sdr: Bitmap, val hdr: Bitmap)
+    private data class PreviewOutput(
+        val sdr: Bitmap,
+        val hdr: Bitmap,
+        val histogramSdr: HistogramData,
+        val histogramHdr: HistogramData,
+    )
 
     private fun buildInitialState(): HdrUiState {
         val params = store.params()
@@ -289,6 +298,8 @@ class HdrStudioViewModel(app: Application) : AndroidViewModel(app) {
                         iptc = inspection.iptc ?: IptcFields(),
                         previewSdr = null,
                         previewHdr = null,
+                        histogramSdr = null,
+                        histogramHdr = null,
                         exportResult = null,
                     )
                 }
@@ -325,7 +336,7 @@ class HdrStudioViewModel(app: Application) : AndroidViewModel(app) {
         val params = snapshot.params
         previewJob = viewModelScope.launch {
             try {
-                if (!immediate) delay(70)
+                if (!immediate) delay(45)
                 val output = withContext(Dispatchers.Default) {
                     val processed = HdrProcessor.process(
                         source = source,
@@ -336,13 +347,32 @@ class HdrStudioViewModel(app: Application) : AndroidViewModel(app) {
                         gainMapScale = 2,
                     )
                     val hdr = HdrPreview.withGainMap(processed)
-                    PreviewOutput(processed.base, hdr)
+                    val resolution = IccProfiles.resolve(appContext, snapshot.iccConfig)
+                    val customActive = snapshot.iccConfig.mode == IccMode.CUSTOM && resolution.bytes != null
+                    val hist = if (customActive) {
+                        HistogramComputer.build(
+                            processed = processed,
+                            target = RenderTarget.SRGB,
+                            colorSpaceLabel = "自定义 ICC",
+                            colorSpaceNote = "自定义 ICC 仅作为标记写入，像素未转换；直方图按 sRGB 统计。",
+                        )
+                    } else {
+                        HistogramComputer.build(
+                            processed = processed,
+                            target = resolution.target,
+                            colorSpaceLabel = resolution.label,
+                            colorSpaceNote = if (snapshot.iccConfig.mode == IccMode.CUSTOM) resolution.warning else null,
+                        )
+                    }
+                    PreviewOutput(processed.base, hdr, hist.first, hist.second)
                 }
                 if (gen != previewGeneration) return@launch
                 _state.update {
                     it.copy(
                         previewSdr = output.sdr,
                         previewHdr = output.hdr,
+                        histogramSdr = output.histogramSdr,
+                        histogramHdr = output.histogramHdr,
                         rendering = false,
                     )
                 }
@@ -414,6 +444,7 @@ class HdrStudioViewModel(app: Application) : AndroidViewModel(app) {
         val next = current.copy(mode = mode)
         _state.update { it.copy(iccConfig = next, exportResult = null) }
         store.saveIccConfig(next)
+        renderPreview()
     }
 
     fun importCustomIcc(uri: Uri) {
@@ -436,6 +467,7 @@ class HdrStudioViewModel(app: Application) : AndroidViewModel(app) {
                 )
                 _state.update { it.copy(iccConfig = config, exportResult = null) }
                 store.saveIccConfig(config)
+                renderPreview()
                 toast("已导入 ICC：${info.description}")
             } catch (ce: CancellationException) {
                 throw ce

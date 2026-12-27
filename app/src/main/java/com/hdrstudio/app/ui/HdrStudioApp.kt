@@ -27,6 +27,7 @@ import com.hdrstudio.app.model.MainTab
 import com.hdrstudio.app.model.SubScreen
 import com.hdrstudio.app.ui.components.AppBackground
 import com.hdrstudio.app.ui.components.GlassBottomBar
+import com.hdrstudio.app.ui.screens.AboutDetailScreen
 import com.hdrstudio.app.ui.screens.AboutScreen
 import com.hdrstudio.app.ui.screens.CompareScreen
 import com.hdrstudio.app.ui.screens.DeviceInfoScreen
@@ -83,7 +84,7 @@ fun HdrStudioApp(vm: HdrStudioViewModel = viewModel()) {
                         when (key.tab) {
                             MainTab.EDIT -> EditScreen(state, vm)
                             MainTab.SETTINGS -> SettingsScreen(state, vm)
-                            MainTab.ABOUT -> AboutScreen()
+                            MainTab.ABOUT -> AboutScreen(onOpenAbout = { vm.openSubScreen(SubScreen.ABOUT_PAGE) })
                         }
                     }
                 }
@@ -120,6 +121,7 @@ private fun SecondaryRoute(screen: SubScreen, state: HdrUiState, vm: HdrStudioVi
         SubScreen.DEVICE_INFO -> DeviceInfoScreen(state, vm)
         SubScreen.HDR_CHECK -> HdrCheckScreen(state, vm)
         SubScreen.ULTRA_HDR_DETECT -> UltraHdrDetectScreen(state, vm)
+        SubScreen.ABOUT_PAGE -> AboutDetailScreen(state, vm)
         SubScreen.NONE -> Unit
     }
 }

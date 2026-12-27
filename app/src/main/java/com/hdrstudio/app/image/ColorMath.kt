@@ -27,6 +27,16 @@ object ColorMath {
     )
     private val srgbToP3 = multiply(inverse(p3ToXyz), srgbToXyz)
     private val srgbToRec2020 = multiply(inverse(rec2020ToXyz), srgbToXyz)
+    private val srgbLuma = floatArrayOf(0.21263901f, 0.71516868f, 0.072192315f)
+    private val p3Luma = floatArrayOf(0.22897456f, 0.69173852f, 0.07928691f)
+    private val rec2020Luma = floatArrayOf(0.26270021f, 0.67799807f, 0.05930172f)
+
+    /** Luminance coefficients (Y row of the RGB-to-XYZ matrix) for a target space. */
+    fun lumaCoefficients(target: RenderTarget): FloatArray = when (target) {
+        RenderTarget.SRGB -> srgbLuma
+        RenderTarget.DISPLAY_P3 -> p3Luma
+        RenderTarget.REC2020 -> rec2020Luma
+    }
 
     val srgbDecode = FloatArray(256) { srgbToLinear(it / 255f) }
     private val srgbEncodeTable = FloatArray(TABLE_SIZE) { i ->

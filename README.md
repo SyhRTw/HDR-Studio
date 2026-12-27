@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/icon.png" width="112" alt="HDR Studio logo">
   <h1>HDR Studio</h1>
-  <p><strong>把普通 SDR 图片转换为真正的 Ultra HDR（JPEG_R）</strong><br>全程本地算法 · 可编辑元信息 · 屏幕 HDR 调度检测</p>
+  <p><strong>把普通 SDR 图片转换为真正的 Ultra HDR（JPEG_R）</strong><br>全程本地算法 · 实时 HDR 直方图 · 可编辑元信息 · 屏幕 HDR 调度检测</p>
 
   <p>
     <img src="https://img.shields.io/badge/License-MIT-1677FF?style=flat-square" alt="MIT License">
@@ -16,7 +16,7 @@ HDR Studio 是一个开源的 Android 图片工具：选择一张标准 SDR 图�
 
 所有算法、元数据解析与检测都在手机本地完成。应用**不申请 INTERNET 权限**，不上传照片。
 
-> 界面语言：简体中文 · `minSdk 29`（Android 10） · `targetSdk 37` · 版本 1.0.0
+> 界面语言：简体中文 · `minSdk 29`（Android 10） · `targetSdk 37` · 版本 1.1.0
 
 ---
 
@@ -26,15 +26,19 @@ HDR Studio 是一个开源的 Android 图片工具：选择一张标准 SDR 图�
 
 | Tab | 内容 |
 | --- | --- |
-| **修改** | 选图、实时 SDR/HDR 预览、HDR 质量、HDR Gamma、HDR 亮度、SDR/HDR 亮度比、HDR 对比度、导出 Ultra HDR |
+| **修改** | 选图、实时 SDR/HDR 预览、实时 HDR 直方图、HDR 质量、HDR Gamma、HDR 亮度、SDR/HDR 亮度比、HDR 对比度、导出 Ultra HDR |
 | **设置** | ICC 配置、文件名前缀、元信息保留、IPTC、HDR 标签导入、HDR 类型、系统版本与机型、HDR 调度检测、Ultra HDR 检测 |
-| **关于** | 居中偏上的 HDR Studio Logo 与应用名（后续再扩充） |
+| **关于** | 居中偏上的 HDR Studio Logo 与应用名，以及「关于与致谢」二级页 |
 
 设置页顶部有 **「SDR / HDR 对比」** 二级页面：左侧显示标准 SDR 基础图，右侧显示 HDR 版本，并用大号数字显示**当前图片最高亮度比**（例如 `400%`）。这个比例随「SDR / HDR 亮度比」滑块或导入的 HDR 标签实时变化。
 
 「HDR 调度检测」页沿用酷安 HDR 检测页那种**左右对比框**布局：左边是 `SDR` 面板，右边是 `HDR` 面板；右框通过系统 Gainmap 管线绘制真正的 4× 白色标签。如果右侧明显更亮，说明系统已经在为 HDR 内容分配额外亮度。面板下方并排显示 HDR/SDR 比率、屏幕颜色模式支持与 HDR 类型支持。
 
 底部栏使用开源项目 **Kyant0/AndroidLiquidGlass**（Maven 坐标 `io.github.kyant0:backdrop:2.0.2`，Apache-2.0）实现真正的液态玻璃效果：页面内容先被绘制进 `layerBackdrop`，底栏再对其进行 vibrancy、blur 与 lens 折射，而不是用半透明渐变冒充玻璃。Android 13+ 会启用折射，Android 12 会启用模糊，较低版本自动降级为可读的玻璃底色。
+
+底栏支持**触摸即选**与**左右滑动选择**：手指落在哪个 Tab 区域就切换到哪个位置，按住并左右滑动时会随手指经过的位置连续跳转。
+
+**关于与致谢**二级页面有仓库位置：第一个「我的原仓库」当前留空并显示“待填写”（代码中预留在 `AboutLinks.OWN_REPOSITORY_URL`）；第二个列出本项目实际使用的 `Kyant0 / AndroidLiquidGlass`，标明作者与仓库，整行可点击打开 GitHub。
 
 ---
 
@@ -61,6 +65,7 @@ HDR Studio 是一个开源的 Android 图片工具：选择一张标准 SDR 图�
 此外：
 
 - 实时预览与导出共用同一套 CPU 管线，不会出现“预览一个样、导出另一个样”。
+- **实时直方图**：RGB 三通道叠加 + 亮度 Y；SDR 使用 0–100% 轴，HDR 使用 EV 轴（0 EV = SDR 白点），可切换线性/对数计数，并显示 P50/P99/峰值、通道溢出与超过 SDR 白点的比例。直方图跟随预览的 SDR/HDR 状态，并按当前输出 ICC 色彩空间统计。
 - 导出文件使用 Ultra HDR v1 规范布局，并同时写入 **ISO 21496-1 APP2** 元数据，提升 Android 15+/跨平台阅读器兼容性。
 - 从相册选择图片，保存到 `Pictures/HDR Studio/`；无需存储权限。
 - 可选导入自定义 ICC 时，仅作为色彩标记嵌入，**不做像素转换**（UI 中会明确提示）。
@@ -136,10 +141,11 @@ python3 tools/generate_icons.py
 ## 使用
 
 1. 打开「修改」，点击右上角或空状态中的 **选择图片**，选一张 SDR 照片（也支持已经在手机里的 HDR 图片，程序会重新生成增益图）。
-2. 拖动 HDR 参数，观察预览以及顶部/参数区显示的峰值亮度比。
+2. 拖动 HDR 参数，观察预览、峰值亮度比以及实时直方图。直方图卡片的 `SDR / HDR` 开关与预览同步；`线性 / 对数` 只改变计数高度，不改变图像。HDR 直方图按当前 HDR 标签的满增益重建，EV 轴的 0 对应 SDR 白点。
 3. 点击 **导出 Ultra HDR 图片**，文件会保存到 `Pictures/HDR Studio/`。导出后会立刻用本地解析器做结构校验，结果卡片会显示「Ultra HDR 结构校验通过」。
 4. 前往「设置 → SDR / HDR 对比」查看左右对比，或到「设置 → Ultra HDR 检测」重新上传导出的文件验证。
-5. 若想确认手机是否真的在给 HDR 分配亮度余量，打开「设置 → HDR 调度检测」，观察左右两个测试面板的亮度差并点击刷新；结论区会给出系统实时 HDR/SDR 比率与判定。
+5. 在「关于」页点击 **关于与致谢**，可进入二级页面查看仓库位置；第二项可直接跳转到 Kyant0/AndroidLiquidGlass 的 GitHub 仓库。
+6. 若想确认手机是否真的在给 HDR 分配亮度余量，打开「设置 → HDR 调度检测」，观察左右两个测试面板的亮度差并点击刷新；结论区会给出系统实时 HDR/SDR 比率与判定。
 
 ---
 
@@ -166,6 +172,7 @@ python3 tools/generate_icons.py
 5. **ICC**：内置色彩空间用线性矩阵转换像素并以对应传递函数编码；自定义 ICC 仅标记。JPEG APP2 ICC 分段写入。
 6. **检测**：自己的 JPEG 扫描器只读取标记与 APP 段，不依赖第三方解析库；系统 Gainmap API 作为 Android 14+ 的第二信号。
 7. **调度检测**：`Display.HdrCapabilities`、`Display.Mode.supportedHdrTypes`、`Window.colorMode`，以及 Android 14 的 `Display.getHdrSdrRatio()`。
+8. **直方图**：从已处理预览中系统抽样（最多约 30 万次采样），在目标 ICC 空间转换颜色并以 8-bit 编码得到 SDR 分布；HDR 分布把基础图线性值与标签增益图结合，按 EV 分箱。RGB 曲线与亮度曲线共用高度归一化，UI 可选对数或线性计数。
 
 导出分辨率限制在最多 1600 万像素、最长边 6000 像素，以避免手机内存不足；更大图片会被等比缩小，UI 会标明导出尺寸。不会恢复源图中已经过曝丢失的细节，只会对现有高光做增益扩展。
 
@@ -178,11 +185,13 @@ app/src/main/java/com/hdrstudio/app/
 ├── MainActivity.kt                 # 入口；窗口色彩模式、系统栏
 ├── HdrStudioViewModel.kt           # 状态、选图、预览、导出、检测调度
 ├── model/Models.kt                 # 参数、标签、结果与快照数据模型
+├── model/AboutLinks.kt             # 关于页仓库链接（原仓库地址预留）
 ├── data/SettingsStore.kt           # SharedPreferences 持久化
 ├── device/DeviceProbe.kt           # Build / Display / HDR 调度探测
 ├── image/
 │   ├── ColorMath.kt                # sRGB/P3/BT.2020 矩阵、LUT、增益公式
 │   ├── HdrProcessor.kt             # SDR→HDR 像素管线与 Gainmap 预览
+│   ├── Histogram.kt                # 直方图计算、EV 轴、亮度权重
 │   ├── JpegScanner.kt              # JPEG 标记、MPF 扫描
 │   ├── MetadataCodec.kt            # hdrgm、IPTC、ISO 21496-1、ICC 编解码
 │   ├── UltraHdrEncoder.kt          # Ultra HDR 容器组装
@@ -192,11 +201,11 @@ app/src/main/java/com/hdrstudio/app/
 │   └── IccProfiles.kt              # 内置/自定义 ICC 解析与选择
 └── ui/
     ├── HdrStudioApp.kt             # 路由、Scaffold、Snackbar、BackHandler
-    ├── components/                 # 液态玻璃底栏、卡片、滑块、按钮等
-    ├── screens/                    # 修改、设置、关于及各二级页面
+    ├── components/                 # 液态玻璃底栏、直方图卡片、滑块、按钮等
+    ├── screens/                    # 修改、设置、关于（含关于与致谢二级页）及各二级页面
     └── theme/Theme.kt              # 颜色、字体与形状
 app/src/main/assets/icc/            # CC0 sRGB / Display P3 / Rec.2020 ICC
-app/src/test/                       # JVM 单元测试（17 个）
+app/src/test/                       # JVM 单元测试（20 个）
 tools/generate_icons.py             # 图标生成脚本
 docs/ARCHITECTURE.md                # 格式与算法说明
 ```
@@ -217,6 +226,7 @@ docs/ARCHITECTURE.md                # 格式与算法说明
 - XMP 清洗（保留版权/作者信息、移除 HDR 与旧容器字段）
 - Ultra HDR 容器组装：合成标记与真实 JPEG 夹具两种输入；MPF 偏移与长度、GContainer、次图 XMP/ISO、ICC、EXIF、IPTC、XMP 体积回退
 - 颜色矩阵白点保持、HDR 增益曲线方向、导入标签覆盖、分辨率预算
+- 直方图 EV 轴范围、SDR/HDR 刻度生成、分位数与最高占用箱
 
 Android 上的真实 HDR 亮度表现、系统 HDR 调度与相册行为依赖设备，需要真机验证；相关检测入口已经做进应用。
 
@@ -229,7 +239,9 @@ Android 上的真实 HDR 亮度表现、系统 HDR 调度与相册行为依赖�
 - **厂商行为**千差万别：省电模式、亮度限制、显示模式、系统 HDR 策略都可能让窗口请求 HDR 后仍无额外亮度余量。
 - **自定义 ICC**只写标记，不转换像素；内置 sRGB / P3 / Rec.2020 才会转换。
 - **输入透明通道**会覆盖到白色背景；JPEG 不支持透明。
-- **超大图片**会等比缩小到 1600 万像素以内，这是为了在手机上避免 OOM。
+- **超大图片**会等比缩小到 1600 万像素以内，这是为了在手机上避免 OOM；预览与直方图使用最长边 1280 像素以内的预览图，直方图采用系统抽样以保持实时响应，不是逐像素精确统计。
+- **直方图**按当前「输出 ICC」的色彩空间统计（内置 sRGB/P3/Rec.2020 会做线性转换）；自定义 ICC 只作为标记，直方图按 sRGB 统计并在卡片中标注。HDR 轴使用满增益重建，不随可变屏幕余量实时缩放。
+- **直方图的 SDR/HDR 切换**与图片预览的 SDR/HDR 开关共用同一个状态；HDR 分布反映生成的目标 HDR，而不是捕获设备实际面板亮度。
 - **已有 HDR 源图**会被作为普通输入重新生成增益图，不会沿用原来的增益图内容；来源标签可用于导入。
 - **IPTC 范围**为常用 IIM 字段，不包含完整的 IPTC Extension / XMP 全字段编辑。
 - **文本**目前只有简体中文界面，未做多语言。

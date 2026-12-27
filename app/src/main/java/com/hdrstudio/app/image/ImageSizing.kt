@@ -4,8 +4,8 @@ package com.hdrstudio.app.image
 object ImageSizing {
     const val MAX_EXPORT_PIXELS = 16_000_000L
     const val MAX_EXPORT_SIDE = 6000
-    const val PREVIEW_MAX_SIDE = 1600
-    const val PREVIEW_MAX_PIXELS = 3_000_000L
+    const val PREVIEW_MAX_SIDE = 1280
+    const val PREVIEW_MAX_PIXELS = 1_600_000L
 
     fun exportSize(width: Int, height: Int): Pair<Int, Int> = fit(width, height, MAX_EXPORT_SIDE, MAX_EXPORT_PIXELS)
     fun previewSize(width: Int, height: Int): Pair<Int, Int> = fit(width, height, PREVIEW_MAX_SIDE, PREVIEW_MAX_PIXELS)

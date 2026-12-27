@@ -61,6 +61,7 @@ import com.hdrstudio.app.ui.components.GlassCard
 import com.hdrstudio.app.ui.components.GradientButton
 import com.hdrstudio.app.ui.components.HdrLogo
 import com.hdrstudio.app.ui.components.HdrSlider
+import com.hdrstudio.app.ui.components.HistogramCard
 import com.hdrstudio.app.ui.components.HdrTopBar
 import com.hdrstudio.app.ui.components.OutlineButton
 import com.hdrstudio.app.ui.components.Pill
@@ -139,6 +140,14 @@ fun EditScreen(state: HdrUiState, vm: HdrStudioViewModel) {
                     Spacer(Modifier.height(14.dp))
                     ExportResultCard(result)
                 }
+                Spacer(Modifier.height(14.dp))
+                HistogramCard(
+                    isHdrMode = state.previewShowHdr,
+                    sdr = state.histogramSdr,
+                    hdr = state.histogramHdr,
+                    updating = state.rendering,
+                    onModeChange = vm::setPreviewShowHdr,
+                )
             }
             Spacer(Modifier.height(18.dp))
             ParamsCard(state, vm)

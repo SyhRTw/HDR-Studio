@@ -15,6 +15,9 @@ flowchart TD
     F --> I[half-resolution gain map]
     H --> J[HdrPreview.withGainMap]
     J --> K[Real HDR preview on API 34+ HDR displays]
+    H --> P[HistogramComputer]
+    I --> P
+    P --> Q[SDR % + HDR EV scopes in output ICC space]
     H --> L[UltraHdrEncoder]
     I --> L
     D --> M[ExifHelper / XmpWriter / IptcCodec / ICC]
@@ -275,9 +278,48 @@ split at 65,519 bytes per APP2 segment. Built-in bytes are bundled assets; CUSTO
 bytes are copied into `filesDir/custom_profile.icc` and referenced by absolute
 path in SharedPreferences.
 
-## 8. Memory and failure behavior
+## 8. Live histogram scope
 
-- Preview source size: longest side ≤ 1600 px and ≤ 3 MP.
+The histogram is computed as part of the same preview job that produces the
+SDR/HDR comparison images, so it always describes the parameters currently on
+screen. It is not computed from a cached bitmap from a previous edit.
+
+- **Color space** — the histogram target is the currently selected output ICC
+  profile. Built-in sRGB, Display P3 and Rec.2020 apply their RGB-to-XYZ luma
+  weights and their transfer function (BT.2020 OETF for Rec.2020). A custom ICC
+  is metadata-only, so its histogram is computed in sRGB and the UI explicitly
+  says so. The color conversion runs on the SDR preview base, which means a P3
+  histogram is not simply the sRGB histogram relabeled.
+- **SDR scope** — 256 bins over 0–100 % in the target space: R, G, B and
+  luminance Y in 8-bit target-encoded units. Axis labels are percentages.
+- **HDR scope** — the base is converted to target-linear RGB, the gain-map
+  stored values are decoded with the effective `hdrgm` range/gamma, and the
+  offsets are applied per the Ultra HDR formula. R, G, B and target-weight
+  luminance are converted to EV relative to SDR white and binned on an
+  −8 EV … even-positive-stop axis (at least +4 EV, extended from imported gain
+  tags when needed). A dashed line marks 0 EV = SDR white. HDR uses full content
+  gain, not the current panel headroom.
+- **Sampling** — a systematic pixel sample is used (budget 300,000 samples) so
+  sliders remain responsive on a phone. Counts are kept raw in 256-bin arrays;
+  the chart normalizes to linear or logarithmic heights at draw time. Log
+  scaling is the default because it keeps low-frequency shadow detail visible.
+- **Readouts** — SDR shows channel shadow/highlight clipping, P50 and P99
+  percentages. HDR shows the share above SDR white, peak EV, P50 and P99 EV.
+  Clipping uses an any-channel test for SDR; HDR highlight usage uses luminance
+  above 0 EV.
+- **State** — `HdrUiState` carries both scopes. Switching the SDR/HDR toggle
+  swaps the chart and preview instantly from cached data; changing an HDR
+  parameter or the ICC profile triggers a new preview job and therefore a new
+  histogram.
+
+The JVM suite (20 tests) includes the histogram EV bounds, tick generation and
+quantile math; the bitmap sampling pass itself is Android-only and validated
+on-device.
+
+## 9. Memory and failure behavior
+
+- Preview source size: longest side ≤ 1280 px and ≤ 1.6 MP (keeps the histogram
+  pass fast enough for live slider feedback).
 - Export source size: longest side ≤ 6000 px and ≤ 16 MP.
 - Gain map: half-resolution; ARGB_8888 with equal R/G/B so it encodes as JPEG.
 - All export work happens on `Dispatchers.IO` / `Dispatchers.Default`; only
@@ -289,7 +331,7 @@ path in SharedPreferences.
 - Rotation and color-mode configuration changes are handled without destroying
   the Activity; the ViewModel keeps image state.
 
-## 9. Testing strategy and gaps
+## 10. Testing strategy and gaps
 
 The JVM tests construct synthetic JPEG byte streams and exercise:
 
@@ -299,7 +341,8 @@ The JVM tests construct synthetic JPEG byte streams and exercise:
 - XMP, ISO 21496-1 and IPTC round trips;
 - XMP sanitization;
 - the gamma/gain monotonicity and tag override rules;
-- resolution budgeting and color matrix white-point preservation.
+- resolution budgeting and color matrix white-point preservation;
+- live-histogram EV bounds, axis ticks and quantile calculations.
 
 A fake 1×1 ExifInterface target is exercised only at runtime because
 `androidx.exifinterface` requires Android classes. True HDR rendering, window
