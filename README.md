@@ -16,7 +16,7 @@ HDR Studio 是一个开源的 Android 图片工具：选择一张标准 SDR 图�
 
 所有算法、元数据解析与检测都在手机本地完成。应用**不申请 INTERNET 权限**，不上传照片。
 
-> 界面语言：简体中文 · `minSdk 29`（Android 10） · `targetSdk 37` · 版本 1.2.0
+> 界面语言：简体中文 · `minSdk 29`（Android 10） · `targetSdk 37` · 版本 1.2.1
 
 ---
 
@@ -47,7 +47,7 @@ HDR Studio 是一个开源的 Android 图片工具：选择一张标准 SDR 图�
 - 在「修改」主页面不拦截返回，交由系统处理；Android 13+ 支持系统级退出预测，manifest 已开启 `enableOnBackInvokedCallback`。Android 13 以下仍保留系统返回行为。
 - 顶栏的返回按钮继续使用原有的 Crossfade 过渡。
 
-**关于与致谢**二级页面有仓库位置：第一个「我的原仓库」当前留空并显示“待填写”（代码中预留在 `AboutLinks.OWN_REPOSITORY_URL`）；第二个列出本项目实际使用的 `Kyant0 / AndroidLiquidGlass`，标明作者与仓库，整行可点击打开 GitHub。
+**关于与致谢**二级页面有仓库位置：第一个「我的原仓库」指向本项目的 GitHub 仓库 [SyhRTw/HDR-Studio](https://github.com/SyhRTw/HDR-Studio)；第二个列出本项目实际使用的 `Kyant0 / AndroidLiquidGlass`，标明作者与仓库，整行可点击打开 GitHub。
 
 ---
 
@@ -100,7 +100,7 @@ Android 14+ 上，应用把生成的缩略基础图通过 `Bitmap.setGainmap()` 
 - 工程自带 Gradle 9.9.3 Wrapper（并带 SHA-256 校验）
 
 ```bash
-git clone <your-fork-url> hdr-studio
+git clone https://github.com/SyhRTw/HDR-Studio.git hdr-studio
 cd hdr-studio
 ./gradlew :app:assembleDebug
 ./gradlew :app:testDebugUnitTest

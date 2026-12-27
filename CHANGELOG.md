@@ -2,6 +2,13 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 结构，版本号遵循语义化版本。
 
+## [1.2.1] — 2026-12-27
+
+### 新增
+
+- 填入「关于 → 我的原仓库」链接：`https://github.com/SyhRTw/HDR-Studio`，首项现在可点击跳转。
+- 发布仓库地址：<https://github.com/SyhRTw/HDR-Studio>。
+
 ## [1.2.0] — 2026-12-27
 
 ### 界面
