@@ -316,7 +316,33 @@ The JVM suite (20 tests) includes the histogram EV bounds, tick generation and
 quantile math; the bitmap sampling pass itself is Android-only and validated
 on-device.
 
-## 9. Memory and failure behavior
+## 9. Predictive-back navigation
+
+Back navigation is derived from the single route pair `(tab, subScreen)`: from
+any secondary page the target is the same tab's main route, from Settings or
+About it is Edit, and from Edit the app leaves back handling to the system.
+
+`PredictiveBackHandler` exposes `Flow<BackEventCompat>`. While the gesture is
+active, the target route is composed in a layer below the current route with
+its own page background, so the gesture reveals the real destination rather
+than a placeholder. The current layer is transformed in a `graphicsLayer` from
+the platform progress (scale down to 0.92, translate up to 18 % of width in the
+swipe-edge direction, fade with `1 - progress²`, rounded corners and shadow).
+The route content itself is not recomposed by progress updates.
+
+On cancellation, the progress springs back to zero before the destination
+layer is removed. On completion, any remaining progress is animated to one,
+`ViewModel.goBack()` is invoked, and the destination preview stays for 260 ms
+while the existing 220 ms route Crossfade settles underneath. A short serial
+check prevents an old cleanup coroutine from removing a newer gesture's preview.
+
+The handler is disabled on the Edit main route, which lets the activity's
+predictive-back exit run (manifest sets `enableOnBackInvokedCallback="true"`).
+Toolbar back buttons keep using the normal route Crossfade. The app currently
+has only one secondary level, so the target mapping is intentionally small;
+future nested routes would need to extend `backDestinationFor`.
+
+## 10. Memory and failure behavior
 
 - Preview source size: longest side ≤ 1280 px and ≤ 1.6 MP (keeps the histogram
   pass fast enough for live slider feedback).
@@ -331,7 +357,7 @@ on-device.
 - Rotation and color-mode configuration changes are handled without destroying
   the Activity; the ViewModel keeps image state.
 
-## 10. Testing strategy and gaps
+## 11. Testing strategy and gaps
 
 The JVM tests construct synthetic JPEG byte streams and exercise:
 

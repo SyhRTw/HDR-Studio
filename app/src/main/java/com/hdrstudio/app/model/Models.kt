@@ -150,7 +150,7 @@ enum class HdrTagSource { GENERATED, IMPORTED }
 
 const val DEFAULT_GAIN_OFFSET = 0.015625f
 const val APP_NAME = "HDR Studio"
-const val APP_VERSION = "1.1.0"
+const val APP_VERSION = "1.2.0"
 
 fun HdrParams.toEffectiveTags(): EffectiveHdrTags {
     val ratio = sdrHdrRatio.coerceIn(1f, 8f)
